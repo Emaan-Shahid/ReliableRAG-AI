@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.env
+
+# Virtual environment
+venv/
+
+# Vector database
+backend/vector_db/
+*.faiss
+*.pkl
+
+# Large datasets
+datasets/software_docs/
+
+# Logs
+*.log
+
+# Frontend
+frontend/node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

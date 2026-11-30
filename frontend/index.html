@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>ReliableRAG</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+    <h1>ReliableRAG</h1>
+
+    <p class="subtitle">
+        Version-Aware Retrieval Augmented Generation
+    </p>
+
+
+    <div class="input-box">
+
+        <textarea 
+        id="question"
+        placeholder="Ask a software documentation question..."
+        ></textarea>
+
+
+        <button onclick="askQuestion()">
+            Ask ReliableRAG
+        </button>
+
+    </div>
+
+
+
+    <div id="loading" class="hidden">
+        Searching documentation...
+    </div>
+
+
+
+    <div id="result" class="hidden">
+
+
+        <section>
+
+            <h2>Answer</h2>
+
+            <div id="answer" class="card"></div>
+
+        </section>
+
+
+
+        <section>
+
+            <h2>Reliability Report</h2>
+
+            <div id="report" class="card"></div>
+
+        </section>
+
+
+
+
+        <section>
+
+            <h2>Sources</h2>
+
+            <div id="sources"></div>
+
+        </section>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script src="script.js"></script>
+
+</body>
+
+</html>

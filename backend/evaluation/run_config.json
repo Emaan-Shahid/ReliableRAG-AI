@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-11-29T21:39:24",
+  "systems": {
+    "standard": {
+      "use_reliability": false,
+      "rank_by": "reliability",
+      "rich_context": false
+    },
+    "reliable": {
+      "use_reliability": true,
+      "rank_by": "reliability",
+      "rich_context": true
+    },
+    "reliable_wide": {
+      "use_reliability": true,
+      "rank_by": "reliability",
+      "rich_context": true,
+      "candidate_k": 20
+    }
+  },
+  "top_k": 5,
+  "generate": false,
+  "questions": 18,
+  "benchmark_summary": {
+    "total": 18,
+    "version_sensitive": 5,
+    "stable": 13,
+    "version_sensitive_share": 0.278,
+    "by_technology": {
+      "Fastapi": 18
+    },
+    "by_difficulty": {
+      "easy": 7,
+      "hard": 3,
+      "medium": 8
+    },
+    "by_topic": {
+      "background-tasks": 1,
+      "body-updates": 1,
+      "cors": 1,
+      "dependencies": 2,
+      "error-handling": 1,
+      "middleware": 1,
+      "path-parameters": 1,
+      "query-parameters": 1,
+      "request-body": 1,
+      "response-model": 1,
+      "schema-examples": 2,
+      "settings": 1,
+      "static-files": 1,
+      "validation": 3
+    }
+  },
+  "corpus_versions": {
+    "Fastapi": [
+      "0.110.3",
+      "0.110.0",
+      "0.100.1",
+      "0.100.0",
+      "0.95.0"
+    ],
+    "Gemini": []
+  },
+  "latest_versions": {
+    "Fastapi": "0.110.3"
+  },
+  "reliability_weights": {
+    "similarity": 0.5,
+    "recency": 0.4,
+    "metadata_quality": 0.1
+  },
+  "use_query_instruction": true
+}

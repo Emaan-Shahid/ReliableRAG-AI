@@ -1,0 +1,9 @@
+langchain
+langchain-community
+faiss-cpu
+sentence-transformers
+pydantic
+python-dotenv
+beautifulsoup4
+markdown
+pypdf

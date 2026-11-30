@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "description": "STARTER SET (18 questions, 13 stable + 5 version-sensitive). Source paths are best guesses from the standard FastAPI docs layout: run 'python evaluation/benchmark_schema.py validate evaluation/benchmark_questions.json --strict' and fix every error using fastapi_sources.txt. Questions marked version_notes.verified=false still need a manual page diff between versions.",
+  "questions": [
+    {
+      "id": "fastapi-001",
+      "question": "How do I declare a path parameter with a type in FastAPI?",
+      "technology": "Fastapi",
+      "topic": "path-parameters",
+      "difficulty": "easy",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/path-params.md"]
+    },
+    {
+      "id": "fastapi-002",
+      "question": "How do I declare optional query parameters with default values?",
+      "technology": "Fastapi",
+      "topic": "query-parameters",
+      "difficulty": "easy",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/query-params.md"]
+    },
+    {
+      "id": "fastapi-003",
+      "question": "How do I receive a JSON request body using a Pydantic model?",
+      "technology": "Fastapi",
+      "topic": "request-body",
+      "difficulty": "easy",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/body.md"]
+    },
+    {
+      "id": "fastapi-004",
+      "question": "How do I add minimum and maximum length validation to a query parameter?",
+      "technology": "Fastapi",
+      "topic": "validation",
+      "difficulty": "medium",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/query-params-str-validations.md"]
+    },
+    {
+      "id": "fastapi-005",
+      "question": "How do I validate numeric path parameters with greater-than and less-than constraints?",
+      "technology": "Fastapi",
+      "topic": "validation",
+      "difficulty": "medium",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/path-params-numeric-validations.md"]
+    },
+    {
+      "id": "fastapi-006",
+      "question": "How do I use a response model to filter the data returned by an endpoint?",
+      "technology": "Fastapi",
+      "topic": "response-model",
+      "difficulty": "medium",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/response-model.md"]
+    },
+    {
+      "id": "fastapi-007",
+      "question": "How do I run background tasks after returning a response?",
+      "technology": "Fastapi",
+      "topic": "background-tasks",
+      "difficulty": "easy",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/background-tasks.md"]
+    },
+    {
+      "id": "fastapi-008",
+      "question": "How do I use dependency injection with Depends?",
+      "technology": "Fastapi",
+      "topic": "dependencies",
+      "difficulty": "easy",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/dependencies/index.md"]
+    },
+    {
+      "id": "fastapi-009",
+      "question": "How can I use a class as a dependency?",
+      "technology": "Fastapi",
+      "topic": "dependencies",
+      "difficulty": "medium",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/dependencies/classes-as-dependencies.md"]
+    },
+    {
+      "id": "fastapi-010",
+      "question": "How do I return HTTP errors and customize exception handlers?",
+      "technology": "Fastapi",
+      "topic": "error-handling",
+      "difficulty": "medium",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/handling-errors.md"]
+    },
+    {
+      "id": "fastapi-011",
+      "question": "How do I enable CORS in a FastAPI application?",
+      "technology": "Fastapi",
+      "topic": "cors",
+      "difficulty": "easy",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/cors.md"]
+    },
+    {
+      "id": "fastapi-012",
+      "question": "How do I write a custom middleware?",
+      "technology": "Fastapi",
+      "topic": "middleware",
+      "difficulty": "medium",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/middleware.md"]
+    },
+    {
+      "id": "fastapi-013",
+      "question": "How do I serve static files?",
+      "technology": "Fastapi",
+      "topic": "static-files",
+      "difficulty": "easy",
+      "version_sensitive": false,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/static-files.md"]
+    },
+    {
+      "id": "fastapi-014",
+      "question": "How do I restrict a query parameter to a regular expression?",
+      "technology": "Fastapi",
+      "topic": "validation",
+      "difficulty": "medium",
+      "version_sensitive": true,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/query-params-str-validations.md"],
+      "version_notes": {
+        "changed_in": "0.100.0",
+        "summary": "The 'regex' parameter was deprecated and replaced by 'pattern' (0.100.0 release notes). The tutorial pages were updated to 'pattern' in the 0.103.x releases, so 0.100.x docs and 0.110.x docs may differ.",
+        "verified": true,
+        "evidence": "FastAPI release notes 0.100.0 and 0.103.1/0.103.2"
+      }
+    },
+    {
+      "id": "fastapi-015",
+      "question": "How do I add example data to a Pydantic model's JSON schema?",
+      "technology": "Fastapi",
+      "topic": "schema-examples",
+      "difficulty": "medium",
+      "version_sensitive": true,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/schema-extra-example.md"],
+      "version_notes": {
+        "changed_in": "0.100.0",
+        "summary": "With Pydantic v2, 'schema_extra' in the inner Config class is replaced by 'json_schema_extra' inside 'model_config'.",
+        "verified": true,
+        "evidence": "FastAPI release notes 0.100.0"
+      }
+    },
+    {
+      "id": "fastapi-016",
+      "question": "Where do I import BaseSettings from when managing application settings?",
+      "technology": "Fastapi",
+      "topic": "settings",
+      "difficulty": "hard",
+      "version_sensitive": true,
+      "expected_version": "latest",
+      "relevant_sources": ["advanced/settings.md"],
+      "version_notes": {
+        "changed_in": "0.100.0",
+        "summary": "Settings moved to the separate 'pydantic-settings' package: import BaseSettings from pydantic_settings, not from pydantic.",
+        "verified": true,
+        "evidence": "FastAPI release notes 0.100.0"
+      }
+    },
+    {
+      "id": "fastapi-017",
+      "question": "How do I declare multiple examples for a request body using openapi_examples?",
+      "technology": "Fastapi",
+      "topic": "schema-examples",
+      "difficulty": "hard",
+      "version_sensitive": true,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/schema-extra-example.md"],
+      "version_notes": {
+        "changed_in": "0.103.0",
+        "summary": "OpenAPI 3.1 'examples' support arrived in 0.99.0; the 'openapi_examples' parameter was added to all FastAPI parameter functions in 0.103.0.",
+        "verified": true,
+        "evidence": "FastAPI release notes 0.99.0 and 0.103.0"
+      }
+    },
+    {
+      "id": "fastapi-018",
+      "question": "How do I convert a Pydantic model to a dict for a partial update, excluding unset values?",
+      "technology": "Fastapi",
+      "topic": "body-updates",
+      "difficulty": "hard",
+      "version_sensitive": true,
+      "expected_version": "latest",
+      "relevant_sources": ["tutorial/body-updates.md"],
+      "version_notes": {
+        "changed_in": "0.100.0",
+        "summary": "Pydantic v2 renamed .dict() to .model_dump(). Docs for 0.95.0 should use .dict(exclude_unset=True), docs for 0.110.x should use .model_dump(exclude_unset=True).",
+        "verified": false,
+        "evidence": "NOT YET CHECKED: diff the body-updates page between 0.95.0 and 0.110.3 before trusting this entry"
+      }
+    }
+  ]
+}

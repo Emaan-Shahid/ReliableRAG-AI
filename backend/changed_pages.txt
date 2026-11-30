@@ -1,0 +1,167 @@
+# Fastapi: prose changes 0.95.0 -> 0.110.3
+# 81 of 93 shared pages have changed prose (code-include lines ignored)
+# similarity 1.00 = identical prose; lower = more different
+
+0.05  docs/en/docs/project-generation.md   (+44 added / -140 removed lines)
+      - Project Generation - Template
+      - You can use a project generator to get started, as it includes a lot of the initial set up, security, datab...
+      + Full Stack FastAPI Template
+      + Templates, while typically come with a specific setup, are designed to be flexible and customizable. This a...
+0.35  docs/en/docs/external-links.md   (+7 added / -76 removed lines)
+      - Articles
+      - English
+      + {% for section_name, section_content in external_links.items() %}
+      + {{ section_name }}
+0.38  docs/en/docs/tutorial/schema-extra-example.md   (+235 added / -128 removed lines)
+      - Pydantic
+      - schema_extra
+      + Extra JSON Schema data in Pydantic models
+      + You can declare
+0.49  docs/en/docs/advanced/index.md   (+32 added / -9 removed lines)
+      - Advanced User Guide - Intro
+      - TestDriven.io course
+      + Advanced User Guide
+      + External Courses
+0.65  docs/en/docs/tutorial/dependencies/dependencies-with-yield.md   (+156 added / -89 removed lines)
+      - , and write the extra steps after.
+      - statement is executed before sending a response:
+      + , and write the extra steps (code) after.
+      + statement is executed before creating a response:
+0.67  docs/en/docs/release-notes.md   (+7041 added / -1259 removed lines)
+      - code duplication
+      - in your codebase, while keeping all the support from editors and tools.
+      + hide:
+      + - navigation
+0.68  docs/en/docs/fastapi-people.md   (+84 added / -31 removed lines)
+      - Creator - Maintainer
+      - I'm the creator and maintainer of
+      + hide:
+      + - navigation
+0.68  docs/en/docs/advanced/templates.md   (+51 added / -16 removed lines)
+      - , passing the
+      - request
+      + , pass the name of the template, the request object, and a "context" dictionary with key-value pairs to be ...
+      + Python hl_lines="4  11  15-18"
+0.79  docs/en/docs/tutorial/query-params-str-validations.md   (+155 added / -161 removed lines)
+      - === "Python 3.6+"
+      - === "Python 3.6+"
+      + === "Python 3.8+"
+      + === "Python 3.8+"
+0.79  docs/en/docs/advanced/generate-clients.md   (+81 added / -50 removed lines)
+      - openapi-typescript-codegen
+      - === "Python 3.6+"
+      + openapi-ts
+      + Client and SDK Generators - Sponsor
+0.82  docs/en/docs/advanced/settings.md   (+95 added / -54 removed lines)
+      - Python hl_lines="2  5-8  11"
+      - APP_NAME
+      + Install
+      + pydantic-settings
+0.83  docs/en/docs/tutorial/path-params-numeric-validations.md   (+64 added / -43 removed lines)
+      - === "Python 3.6+"
+      - === "Python 3.6+ non-Annotated"
+      + === "Python 3.8+"
+      + === "Python 3.8+ non-Annotated"
+0.84  docs/en/docs/tutorial/dependencies/index.md   (+68 added / -55 removed lines)
+      - Dependencies - First Steps
+      - Create a dependency, or "dependable"
+      + Dependencies
+      + path operation function
+0.84  docs/en/docs/tutorial/metadata.md   (+48 added / -25 removed lines)
+      - | The license information for the exposed API. It can contain several fields.
+      - license_info
+      + |
+      + summary
+0.84  docs/en/docs/tutorial/body-updates.md   (+32 added / -18 removed lines)
+      - === "Python 3.6+"
+      - !!! Note
+      + === "Python 3.8+"
+      + !!! note
+0.84  docs/en/docs/tutorial/extra-models.md   (+41 added / -43 removed lines)
+      - === "Python 3.6+"
+      - Pydantic's
+      + === "Python 3.8+"
+      + !!! info
+0.85  docs/en/docs/tutorial/sql-databases.md   (+134 added / -138 removed lines)
+      - An ORM has tools to convert ("
+      - map
+      + !!! info
+      + These docs are about to be updated. 🎉
+0.86  docs/en/docs/advanced/testing-database.md   (+11 added / -16 removed lines)
+      - .
+      - └── sql_app
+      + !!! info
+      + These docs are about to be updated. 🎉
+0.87  docs/en/docs/tutorial/dependencies/classes-as-dependencies.md   (+41 added / -37 removed lines)
+      - === "Python 3.6+"
+      - === "Python 3.6+ non-Annotated"
+      + === "Python 3.8+"
+      + === "Python 3.8+ non-Annotated"
+0.88  docs/en/docs/tutorial/bigger-applications.md   (+92 added / -98 removed lines)
+      - Python hl_lines="1  3"
+      - Use it the same way you would use the
+      + Python hl_lines="1  3" title="app/routers/users.py"
+      + Python hl_lines="6  11  16" title="app/routers/users.py"
+0.88  docs/en/docs/tutorial/dependencies/dependencies-in-path-operation-decorators.md   (+12 added / -12 removed lines)
+      - === "Python 3.6+"
+      - === "Python 3.6 non-Annotated"
+      + === "Python 3.8+"
+      + === "Python 3.8 non-Annotated"
+0.89  docs/en/docs/tutorial/body-nested-models.md   (+36 added / -28 removed lines)
+      - === "Python 3.6+"
+      - === "Python 3.6+"
+      + === "Python 3.8+"
+      + === "Python 3.8+"
+0.89  docs/en/docs/advanced/advanced-dependencies.md   (+10 added / -10 removed lines)
+      - === "Python 3.6+"
+      - === "Python 3.6+ non-Annotated"
+      + === "Python 3.8+"
+      + === "Python 3.8+ non-Annotated"
+0.91  docs/en/docs/deployment/index.md   (+3 added / -3 removed lines)
+      - Deployment - Intro
+      - I will show you some of the main concepts you should probably have in mind when deploying a
+      + Deployment
+      + I will show you some of the main concepts you should probably keep in mind when deploying a
+0.92  docs/en/docs/advanced/behind-a-proxy.md   (+32 added / -39 removed lines)
+      - on the fly before transmitting the request to Uvicorn, keep your application convinced that it is serving at
+      - , so that you don't have to update all your code to include the prefix
+      + Python hl_lines="6"
+      + on the fly before transmitting the request to Uvicorn, keeping your application convinced that it is being ...
+... 56 more (use --top to see them)
+
+## Pages only in 0.110.3 (34)
+  docs/en/docs/advanced/openapi-webhooks.md
+  docs/en/docs/deployment/cloud.md
+  docs/en/docs/how-to/async-sql-encode-databases.md
+  docs/en/docs/how-to/conditional-openapi.md
+  docs/en/docs/how-to/configure-swagger-ui.md
+  docs/en/docs/how-to/custom-docs-ui-assets.md
+  docs/en/docs/how-to/custom-request-and-route.md
+  docs/en/docs/how-to/extending-openapi.md
+  docs/en/docs/how-to/general.md
+  docs/en/docs/how-to/graphql.md
+  docs/en/docs/how-to/index.md
+  docs/en/docs/how-to/nosql-databases-couchbase.md
+  docs/en/docs/how-to/separate-openapi-schemas.md
+  docs/en/docs/how-to/sql-databases-peewee.md
+  docs/en/docs/reference/apirouter.md
+  docs/en/docs/reference/background.md
+  docs/en/docs/reference/dependencies.md
+  docs/en/docs/reference/exceptions.md
+  docs/en/docs/reference/fastapi.md
+  docs/en/docs/reference/httpconnection.md
+  docs/en/docs/reference/index.md
+  docs/en/docs/reference/middleware.md
+  docs/en/docs/reference/openapi/docs.md
+  docs/en/docs/reference/parameters.md
+  docs/en/docs/reference/request.md
+
+## Pages only in 0.95.0 (8)
+  docs/en/docs/advanced/async-sql-databases.md
+  docs/en/docs/advanced/conditional-openapi.md
+  docs/en/docs/advanced/custom-request-and-route.md
+  docs/en/docs/advanced/extending-openapi.md
+  docs/en/docs/advanced/graphql.md
+  docs/en/docs/advanced/nosql-databases.md
+  docs/en/docs/advanced/sql-databases-peewee.md
+  docs/en/docs/deployment/deta.md
