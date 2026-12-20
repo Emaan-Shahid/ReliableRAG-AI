@@ -1,448 +1,332 @@
-# ReliableRAG
+# 🛡️ ReliableRAG AI 2.0
 
-## Reducing Outdated Knowledge Retrieval in Versioned Software Documentation using Version-Aware RAG
+### Agentic Trustworthy Knowledge Assistant
 
-![ReliableRAG Banner](screenshots/banner.png)
+A multi-agent, **version-aware Retrieval-Augmented Generation (RAG)** system for software documentation. It does not just answer: it **verifies** what it retrieved, **warns** when a documentation page changed between versions, **scores** its own reliability, and **refuses** to answer when the evidence is weak.
 
-## Overview
+> Built for the 48-hour Generative & Agentic AI Hackathon.
+> Upgrades the original *ReliableRAG AI* (version-aware RAG) with a supervisor-controlled agent workflow and a dashboard UI.
 
-ReliableRAG is a **version-aware Retrieval-Augmented Generation (RAG) system** designed to solve a major limitation of traditional RAG systems: retrieving outdated or conflicting information from versioned documentation.
-
-Modern software documentation changes frequently. When multiple versions of documentation exist, standard RAG systems may retrieve older information because they optimize mainly for semantic similarity rather than document reliability.
-
-ReliableRAG introduces a reliability-focused retrieval pipeline that:
-
-- understands software documentation versions
-- prioritizes the latest documentation
-- detects version conflicts
-- identifies outdated sources
-- generates grounded answers with citations
-- provides a reliability report with every response
-
+![Verified answer with changed-page warning](screenshots/page_changed.png)
 
 ---
 
-# Problem Statement
+## Table of contents
 
-Traditional Retrieval-Augmented Generation systems face challenges when working with versioned technical documentation.
+1. [Problem](#the-problem)
+2. [Solution](#what-reliablerag-ai-20-does)
+3. [Architecture](#architecture)
+4. [Reliability score](#reliability-score-and-decisions)
+5. [Screenshots](#screenshots)
+6. [Project structure](#project-structure)
+7. [Installation](#installation)
+8. [Running the app](#running-the-app)
+9. [Demo script](#demo-script-about-3-minutes)
+10. [Results](#results-on-the-test-set)
+11. [Limitations](#limitations)
+12. [Future work](#future-work)
+13. [Team](#team)
 
-For example, software documentation may contain:
-FastAPI
+---
 
+## The problem
+
+Software documentation changes constantly. A FastAPI project, for example, has many released versions:
+
+```
+FastAPI documentation
 ├── 0.95.0
 ├── 0.100.0
 ├── 0.100.1
 ├── 0.110.0
 └── 0.110.3
+```
 
-A normal RAG system may retrieve a highly similar but outdated document.
+Standard RAG systems retrieve the most *similar* chunk, even when it belongs to an outdated version. They also answer confidently when nothing relevant was retrieved. This causes:
 
-This can lead to:
+- deprecated or incorrect implementation guidance
+- the same page cited from five versions
+- hallucinated answers to questions the documentation does not cover
+- no signal to the user about how far an answer can be trusted
 
-- outdated coding recommendations
-- deprecated API usage
-- incorrect technical guidance
-- reduced trust in AI-generated answers
+## What ReliableRAG AI 2.0 does
 
-
----
-
-# Our Solution
-
-ReliableRAG enhances traditional RAG by adding a **version-awareness layer**.
-
-Instead of only asking:
-
-> "Which document is most similar?"
-
-ReliableRAG asks:
-
-> "Which document is most relevant, reliable, and up-to-date?"
-
-
-The system combines:
-
-- semantic retrieval
-- version ranking
-- conflict detection
-- reliability scoring
-- citation generation
-
+| Capability | How |
+|---|---|
+| Version-aware retrieval | FAISS + `BAAI/bge-small-en-v1.5`, reliability-ranked, newest version preferred |
+| Cross-version de-duplication | Identical or shifted-boundary chunks across versions collapse into one source ("also in 0.110.0, 0.100.1, ...") |
+| Changed-page detection | Compares each retrieved page with its older versions and warns when the content changed materially |
+| Reliability score | Transparent heuristic: relevance x (document reliability + freshness - conflict penalty) |
+| Decision making | Supervisor chooses **answer**, **hedge** (answer with caveats) or **refuse** |
+| Grounded answers | Gemini answers only from numbered context, with inline `[n]` citations |
+| Explainability | Full agent trace in the UI: every routing decision is visible |
 
 ---
 
-# Key Features
+## Architecture
 
-## 🔎 Version-Aware Retrieval
+```mermaid
+flowchart TD
+    U[User Query] --> S[Supervisor Agent]
+    S --> R[Retrieval Agent]
+    R -->|FAISS + BGE embeddings<br/>VersionAwareRetriever| R
+    R --> V[Verification Agent]
+    V -->|score low but on-topic<br/>retry once, wider top_k| R
+    V --> D{Supervisor decision}
+    D -->|score >= 0.55| A[Response Agent: answer]
+    D -->|0.35 to 0.55| H[Response Agent: hedge]
+    D -->|score < 0.35| X[Response Agent: refuse<br/>Gemini not called]
+    A --> G[Gemini]
+    H --> G
+    G --> C[Citation Generator]
+    X --> C
+    C --> O[Answer + Citations + Reliability Report]
+```
 
-Retrieves relevant documentation while considering software versions.
+### Agents
 
-Supported:
+| Agent | File | Responsibility |
+|---|---|---|
+| Supervisor | `backend/agents/supervisor_agent.py` | Deterministic controller: routes stages, retries, picks answer / hedge / refuse. Bounded by `MAX_STEPS`, so it can never loop forever |
+| Retrieval | `backend/agents/retrieval_agent.py` | Calls the existing `VersionAwareRetriever`, collapses cross-version duplicates, detects changed pages |
+| Verification | `backend/agents/verification_agent.py` | Checks conflicts, outdated sources and relevance; computes the reliability score and a version warning for the LLM |
+| Response | `backend/agents/response_agent.py` | Builds the grounded prompt, calls Gemini, caches answers, degrades gracefully if the API fails |
+| Citation Generator | `backend/agents/citation_generator.py` | Numbered context for the LLM, formatted source list and report |
 
-- FastAPI documentation
-- Multiple version collections
-- Metadata-based filtering
+All agents share one `AgentState` object (`backend/agents/state.py`), and every step is written to its trace.
 
+**Why a deterministic supervisor?** It is fast, uses no extra LLM quota, cannot loop, and every decision can be explained in one sentence.
 
----
+### Original ReliableRAG pipeline (reused unchanged)
 
-## 🧠 Semantic Search
+```
+Query -> BGE embedding -> FAISS search -> similarity
+      -> version ranking -> reliability scoring -> conflict detection
+```
 
-Uses:
-
-- Sentence Transformers
-- BAAI/bge-small-en-v1.5 embeddings
-- FAISS vector database
-
-
-Pipeline:
-
-
-User Query
-
-↓
-
-Embedding Generation
-
-↓
-
-FAISS Similarity Search
-
-↓
-
-Relevant Documentation
-
-
----
-
-## 📌 Version Ranking
-
-Automatically understands semantic versions.
-
-Example:
-
-
-0.110.3
-0.110.0
-0.100.1
-0.100.0
-0.95.0
-
-Latest versions receive higher priority.
-
+Located in `backend/rag/`. The agents wrap this code and do not modify it.
 
 ---
 
-## ⚠️ Conflict Detection
+## Reliability score and decisions
 
-Detects when multiple documentation versions are retrieved.
+```
+relevance = clamp((best_similarity - 0.62) / (0.75 - 0.62), 0, 1)
+quality   = 0.6 * mean(document reliability) + 0.4 * freshness - 0.10 (if version conflict)
+score     = relevance * quality
+```
 
-Example:
+Relevance is a **multiplier**, so an off-topic chunk from the latest version cannot score well just because it is recent.
 
-```json
-{
- "conflict": true,
- "versions": [
-   "0.110.3",
-   "0.110.0",
-   "0.100.1"
- ],
- "latest": "0.110.3"
-}
+| Score | Mode | Behaviour |
+|---|---|---|
+| >= 0.55 | `answer` | Normal grounded answer |
+| 0.35 to 0.55 | `hedge` | Answer limited to what the documentation supports, with an uncertainty notice |
+| < 0.35 | `refuse` | No Gemini call; the system explains it will not guess |
 
-📊 Reliability Scoring
-Assigns reliability scores based on documentation freshness.
+The Supervisor retries retrieval **once** with a wider `top_k`, and only when the topic matches (relevance > 0.4) but the evidence is weak. Off-topic queries are refused immediately.
 
-Example:
-Version	Reliability
-0.110.3	1.00
-0.110.0	0.75
-0.100.1	0.50
-0.100.0	0.25
-0.95.0	0.00
+All thresholds live in `backend/agents/config.py`.
 
+---
 
-🤖 Grounded Answer Generation
-Uses Gemini to generate answers from retrieved documentation context.
+## Screenshots
 
-The model receives:
-- relevant documentation
-- selected version
-- source information
-- reliability information
-📚 Citation & Reliability Report
-Every answer includes:
-- technology name
-- documentation version
-- source file
-- older versions detected
-- reliability status
-Example:
-================================
-RELIABILITY REPORT
-================================
+| Verified answer | Changed-page warning | Refusal (off-topic) |
+|---|---|---|
+| ![Verified answer](screenshots/normal_question.png) | ![Changed page](screenshots/page_changed.png) | ![Refusal](screenshots/off_topic.png) |
 
-Technology:
-FastAPI
+| Refusal (near-domain) | Agent trace |
+|---|---|
+| ![Near-domain refusal](screenshots/near_domain.png) | ![Agent trace](screenshots/agent_trace.png) |
 
-Version:
-0.110.3
+---
 
-Source:
-tutorial/dependencies/index.md
+## Project structure
 
-Older Versions Detected:
-0.110.0
-0.100.1
-0.100.0
-0.95.0
-
-Status:
-✓ Latest documentation selected
-
-System Architecture
-
-Pipeline
-                 User Query
-                      |
-                      ↓
-
-              Embedding Model
-                      |
-                      ↓
-
-             FAISS Vector Search
-                      |
-                      ↓
-
-          Version-Aware Retrieval
-                      |
-                      ↓
-
-              Version Ranking
-                      |
-                      ↓
-
-             Conflict Detection
-                      |
-                      ↓
-
-             Reliability Scoring
-                      |
-                      ↓
-
-              Context Builder
-                      |
-                      ↓
-
-            Gemini Answer Generation
-                      |
-                      ↓
-
-          Citation + Reliability Report
-
-
-Technology Stack
-Artificial Intelligence
-- Retrieval-Augmented Generation (RAG)
-- Large Language Models
-- Semantic Search
-- Document Intelligence
-Machine Learning
-- Sentence Transformers
-- BAAI/bge-small-en-v1.5
-- FAISS
-Backend
-- Python
-- Gemini API
-Data Processing
-- Document chunking
-- Metadata extraction
-- Vector indexing
-Project Structure
-ReliableRAG/
-
-│
+```
+ReliableRAG-AI/
 ├── backend/
-│
-│   ├── rag/
-│   │
-│   │   ├── retrieval/
-│   │   │   ├── version_aware_retriever.py
-│   │   │   ├── version_ranker.py
-│   │   │   ├── version_filter.py
-│   │   │   └── conflict_detector.py
-│   │   │
-│   │   ├── generation/
-│   │   │   └── answer_generator.py
-│   │   │
-│   │   ├── vectorstore/
-│   │   │   └── embeddings.py
-│   │   │
-│   │   └── evaluation/
-│   │
-│   ├── vector_db/
-│   │   ├── index.faiss
-│   │   └── metadata.pkl
-│   │
-│   ├── datasets/
-│   │
-│   ├── test_*.py
-│   │
-│   └── requirements.txt
-│
+│   ├── agents/
+│   │   ├── __init__.py              # build_supervisor() factory
+│   │   ├── config.py                # decision thresholds
+│   │   ├── state.py                 # shared AgentState + trace
+│   │   ├── base_agent.py            # timing + error capture for every agent
+│   │   ├── supervisor_agent.py
+│   │   ├── retrieval_agent.py
+│   │   ├── verification_agent.py
+│   │   ├── response_agent.py
+│   │   └── citation_generator.py
+│   ├── rag/                         # original ReliableRAG (unchanged)
+│   │   ├── retrieval/               # version_aware_retriever, ranker, filter, conflict_detector
+│   │   ├── generation/              # answer_generator (Gemini)
+│   │   └── vectorstore/             # embeddings
+│   ├── app.py                       # Streamlit dashboard
+│   ├── run_agentic_demo.py          # command-line demo
+│   ├── test_agents.py               # end-to-end smoke test (uses Gemini quota)
+│   ├── calibrate.py                 # similarity calibration (no Gemini calls)
+│   ├── check_queries.py             # changed-page check (no Gemini calls)
+│   └── find_real_changes.py         # finds pages that differ across versions
 ├── screenshots/
-│
-├── demo/
-│
 ├── README.md
-│
 └── LICENSE
+```
 
+`backend/vector_db/` (FAISS index and metadata) and `datasets/software_docs/` are excluded from git because of their size. See [Installation](#installation).
 
-Installation
-Clone Repository
-git clone https://github.com/YOUR_USERNAME/ReliableRAG.git
+---
 
-cd ReliableRAG
+## Installation
 
-Create Virtual Environment
+**Requirements:** Python 3.10 or newer, and a [Gemini API key](https://aistudio.google.com/apikey).
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/Emaan-Shahid/ReliableRAG-AI.git
+cd ReliableRAG-AI
+```
+
+**2. Create and activate a virtual environment**
+
+```bash
 python -m venv venv
 
-Activate:
-
-Windows:
+# Windows
 venv\Scripts\activate
 
-Linux/Mac:
+# macOS / Linux
 source venv/bin/activate
+```
 
-Install Dependencies
-pip install -r requirements.txt
+**3. Install dependencies**
 
-Environment Setup
-Create:
-.env
+```bash
+pip install faiss-cpu numpy packaging sentence-transformers torch \
+            google-generativeai python-dotenv streamlit pandas
+```
 
-Add:
-GEMINI_API_KEY=your_api_key
+**4. Add your API key**
 
-Running the Demo
-Navigate:
-cd backend
+Create `backend/.env`:
 
-Run:
-python test_reliable_rag.py
+```
+GEMINI_API_KEY=your_api_key_here
+```
 
-Example workflow:
-Question:
+**5. Add the vector database**
 
-How does FastAPI dependency injection work?
+The FAISS index is not stored in git. Place these two files in `backend/vector_db/`:
 
+```
+backend/vector_db/index.faiss
+backend/vector_db/metadata.pkl
+```
 
-↓
+Get them from the team (shared archive), or rebuild them from the documentation datasets with the original indexing scripts.
 
-Retrieve documentation
-
-
-↓
-
-Select latest version
-
-
-↓
-
-Generate answer
-
-
-↓
-
-Display citation and reliability report
-
-Demo
-Video Demonstration
-Demo:
-demo/demo.mp4
-
-The demo shows:
-1. User question
-2. Semantic retrieval
-3. Version selection
-4. Conflict detection
-5. Reliability scoring
-6. Grounded answer generation
-7. Citation output
-Screenshots
-Retrieval
-
-Answer Generation
-
-Reliability Report
-
-Conflict Detection
-
-Current Limitations
-- Evaluation benchmark is currently under development
-- Reliability score currently focuses mainly on version freshness
-- Frontend interface is planned
-- Multi-language documentation support is future work
-Future Work
-Research Evaluation
-- Benchmark dataset creation
-- Precision@K
-- Recall@K
-- MRR
-- nDCG
-- Version accuracy evaluation
-System Improvements
-- FastAPI backend
-- React frontend
-- Advanced reliability scoring
-- Multi-framework documentation support
-- Automated documentation update tracking
-Why ReliableRAG?
-Traditional RAG:
-Most Similar Document
-        ↓
-Generated Answer
-
-ReliableRAG:
-Relevant Document
-
-+
-
-Latest Version
-
-+
-
-Conflict Awareness
-
-+
-
-Reliability Score
-
-+
-
-Citation
-
-        ↓
-
-Trustworthy Answer
-
-ReliableRAG moves RAG systems toward more trustworthy and reliable AI assistants for technical knowledge retrieval.
-Contributors
-Emaan Shahid
-
-B.S. Computer Science
-University of Central Punjab
-License
-MIT License
+> Free-tier Gemini keys have a small daily request limit. Answers are cached for the life of the process, and refusals never call Gemini.
 
 ---
 
-For the hackathon, I would also add:
-1. `screenshots/banner.png` at the top (professional project cover)
-2. `architecture.png` (very important)
-3. a 2-minute `demo.mp4`
+## Running the app
 
-Those three things will make the repository look much closer to a competition-winning submission.
+Always run from inside `backend/`:
+
+```bash
+cd backend
+
+# Dashboard UI
+streamlit run app.py
+
+# Command line
+python -W ignore run_agentic_demo.py "How do I define a path operation in FastAPI?"
+
+# End-to-end smoke test (uses Gemini quota)
+python -W ignore test_agents.py
+```
+
+The first start takes 20 to 60 seconds while the embedding model loads.
+
+---
+
+## Demo script (about 3 minutes)
+
+| # | Click | What it shows |
+|---|---|---|
+| 1 | **Normal question** | Green banner, cited answer, high reliability score, duplicates from older versions collapsed |
+| 2 | **Page changed over versions** | Yellow banner: only 48% of the 0.95.0 page text still appears in 0.110.3. The answer uses the latest version and warns that older guides differ (Pydantic v1 vs v2) |
+| 3 | **Off-topic** ("best pizza recipe") | Red banner: refused, relevance 0.00, Gemini never called |
+| 4 | **Near-domain** ("train a neural network in PyTorch") | Refused even though the topic is technical, because the corpus does not cover it |
+
+Open **Detailed agent execution trace** to show the Supervisor's routing decisions.
+
+## Results on the test set
+
+| Query | Score | Mode |
+|---|---|---|
+| Define a path operation in FastAPI | 0.94 | answer |
+| Configure dependency injection | 0.81 | answer |
+| Handle file uploads | 0.66 | answer |
+| Add example data to a Pydantic model schema | 0.95 | answer, 1 changed page flagged |
+| Best pizza recipe | 0.00 | refuse |
+| Train a neural network in PyTorch | 0.23 | refuse |
+
+---
+
+## Limitations
+
+- **It detects that a page changed, and by how much, but does not summarize what changed.** The language model is instructed not to invent differences. Diff summarization is future work.
+- **The reliability score is a transparent heuristic, not a trained model.** It measures retrieval relevance, version freshness and conflicts. It does not verify that an answer fully covers the question, so a high score can accompany an answer that says part of the topic is missing from the retrieved excerpts.
+- **Thresholds were calibrated on about 10 queries against one corpus** (FastAPI documentation plus a small google-genai set). A new corpus needs re-calibration with `calibrate.py`.
+- **The document upload panel in the UI is a preview only.** Uploaded files are not ingested into the knowledge base yet.
+- Free-tier Gemini quota limits the number of live generations per day.
+
+## Future work
+
+- Summarize the actual differences between versions for changed pages
+- Document ingestion from the upload panel into the vector database
+- Answer-level faithfulness checking (does every claim map to a cited chunk?)
+- Version selection from the question ("in FastAPI 0.95...")
+- Evaluation harness: standard RAG vs ReliableRAG 2.0 on outdated-citation rate
+- Multi-framework documentation support
+
+---
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Language | Python |
+| Retrieval | FAISS, Sentence Transformers, `BAAI/bge-small-en-v1.5` |
+| Generation | Google Gemini API |
+| Agents | Custom supervisor-controlled multi-agent pipeline |
+| Versioning | `packaging` (semantic versions) |
+| UI | Streamlit, pandas |
+
+---
+
+## Team
+
+| Name | Role |
+|---|---|
+| **Emaan Shahid** | Team leader: AI, RAG and integration lead (agents, retrieval, Gemini, reliability scoring) |
+| **Ali Ahmed** | Frontend and UI developer (dashboard, agent workflow view) |
+| **Mohammad Ali** | Documentation, testing and presentation (README, diagrams, slides, demo video) |
+
+Emaan Shahid, B.S. Computer Science, University of Central Punjab.
+
+### Branch workflow
+
+| Branch | Purpose |
+|---|---|
+| `main` | Stable version, changes only through Pull Requests |
+| `ai-backend` | Agents, retrieval improvements, Gemini integration |
+| `frontend` | Dashboard UI |
+| `docs-presentation` | README, diagrams, slides, demo materials |
+
+---
+
+## License
+
+MIT License
